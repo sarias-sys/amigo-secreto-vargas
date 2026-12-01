@@ -127,3 +127,19 @@ function cerrarRaspado() {
   props_().setProperty('REVELADO', 'no');
   Logger.log('Raspado cerrado.');
 }
+
+/* ---------- Cartas que llegaron por WhatsApp ---------- */
+// [nombre, 'si' o 'no', [deseo1, deseo2, deseo3], gustos, tallas]
+const PRECARGA = [
+  // se llena solo en la copia privada de Google Apps Script
+];
+
+function precargar() {
+  const sh = hoja_(), m = filas_(sh);
+  PRECARGA.forEach(([n, j, d, g, t]) => {
+    const f = m[n];
+    const fila = [n, j, f && f.pin ? "'" + f.pin : '', d[0] || '', d[1] || '', d[2] || '', g || '', t || '', new Date()];
+    if (f) sh.getRange(f.row, 1, 1, fila.length).setValues([fila]); else sh.appendRow(fila);
+  });
+  Logger.log('Cartas cargadas: ' + PRECARGA.length);
+}
