@@ -77,6 +77,8 @@ function doPost(e) {
 
     if (b.accion === 'guardar') {
       const juega = b.juega === 'si' ? 'si' : 'no';
+      const sorteoFijo = JSON.parse(props_().getProperty('SORTEO') || '{}');
+      if (props_().getProperty('YA_ABIERTO') === 'si' && sorteoFijo[n] && juega !== 'si') return out_({ ok: false, error: 'El sorteo ya se hizo y estás adentro: ya no te puedes salir. Habla con Sergio.' });
       const d = (b.deseos || []).slice(0, 3).map(x => String(x || '').slice(0, 80));
       while (d.length < 3) d.push('');
       const fila = [n, juega, "'" + pin, d[0], d[1], d[2],
@@ -107,6 +109,7 @@ function configurar() {
 }
 
 function hacerSorteo() {
+  if (props_().getProperty('YA_ABIERTO') === 'si') throw new Error('El raspado ya se abrió: el sorteo quedó fijo para siempre y no se puede repetir.');
   const m = filas_(hoja_());
   const ids = Object.keys(m).filter(n => m[n].juega === 'si');
   if (ids.length < 3) throw new Error('Se necesitan al menos 3 personas que jueguen.');
@@ -119,7 +122,7 @@ function hacerSorteo() {
 
 function abrirRaspado() {
   if (!props_().getProperty('SORTEO')) throw new Error('Primero ejecuta hacerSorteo().');
-  props_().setProperty('REVELADO', 'si');
+  props_().setProperties({ REVELADO: 'si', YA_ABIERTO: 'si' });
   Logger.log('Raspado abierto: cada uno ya puede ver a quién le regala.');
 }
 

@@ -197,6 +197,50 @@ background-image:linear-gradient(#b51f2b,#7d1220),repeating-linear-gradient(45de
 .carta dt{color:#cfe1d6;font-weight:800}.carta dd{margin:0;font-weight:700}
 .carta .none{color:#cfe1d6;font-weight:700;margin:0 0 10px}
 .secret{font-size:13px;color:#cfe1d6;font-weight:700;margin:14px 0 0}
+
+/* ---------- Sorpresa: ruleta 3D, pista y regalo ---------- */
+.stage{text-align:center}
+.stage h2{font-size:30px}
+.stage .q{min-height:48px}
+.wheel{position:relative;height:270px;margin:18px -20px 0;perspective:900px;overflow:hidden}
+.ring3d{position:absolute;left:50%;top:62px;width:96px;height:96px;margin-left:-48px;transform-style:preserve-3d}
+.ring3d .it{position:absolute;top:0;left:0;width:96px;height:96px;transform-style:preserve-3d;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.ring3d .it .pw{width:96px}
+.ring3d .it.q .qm{display:grid;place-items:center;width:96px;height:96px;border-radius:50%;font-family:"Lilita One",sans-serif;font-size:54px;color:#2b1a08;
+background:radial-gradient(circle at 32% 28%,#fff3c4,#ffcf4a 40%,#b8860b);box-shadow:0 0 30px rgba(255,207,74,.8)}
+.ring3d .it .pw{transition:transform .35s cubic-bezier(.2,.9,.3,1.4)}
+.ring3d .it .pw{transform-style:flat}
+.ring3d .it .pw img,.ring3d .it .pw .gloss{transform:none}
+.ring3d .it .pw .gorro{transform:rotate(18deg)}.ring3d .it .pw .renos{transform:none}
+.ring3d .it.hit .pw{transform:scale(1.22)}
+.ring3d .it.hit .pw .rim{box-shadow:0 0 0 4px #fff,0 0 34px 8px rgba(255,207,74,.95)}
+.spot{position:absolute;left:50%;top:40px;width:150px;height:150px;margin-left:-75px;border-radius:50%;background:radial-gradient(circle,rgba(255,240,190,.35),transparent 65%);pointer-events:none}
+.fake{font-family:"Lilita One",sans-serif;font-size:24px;color:#ffe7a6;min-height:32px;margin-top:6px}
+.fake.no{color:#ff8a8a;animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-10px) rotate(-3deg)}60%{transform:translateX(10px) rotate(3deg)}}
+.clue{margin:22px auto 0;max-width:340px;perspective:900px}
+.clue .card{position:relative;padding:26px 18px;border-radius:22px;background:linear-gradient(160deg,#fffdf6,#ffe6a8);color:#2b1a08;box-shadow:0 24px 40px -18px #000;animation:flipin .8s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes flipin{from{transform:rotateY(-110deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
+.clue small{display:block;font-weight:900;color:#a04a14;font-size:14px}
+.clue b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:28px;line-height:1.15;color:#c81e2b;margin-top:6px}
+.giftbtn{display:block;margin:26px auto 6px;background:none;border:0;cursor:pointer;width:190px;height:200px;position:relative;-webkit-tap-highlight-color:transparent}
+.giftbtn .box{position:absolute;left:20px;right:20px;bottom:0;height:120px;border-radius:12px;background:linear-gradient(90deg,#a51f1f,#e23b3b 45%,#c42d2d);box-shadow:0 20px 30px -12px #000,inset 0 -8px 0 rgba(0,0,0,.15)}
+.giftbtn .box::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:26px;margin-left:-13px;background:linear-gradient(90deg,#c9972e,#ffe39a,#c9972e)}
+.giftbtn .lid{position:absolute;left:8px;right:8px;bottom:112px;height:38px;border-radius:10px;background:linear-gradient(90deg,#c42d2d,#ff5a5a 45%,#d63434);box-shadow:0 6px 10px -4px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.giftbtn .lid::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:28px;margin-left:-14px;background:linear-gradient(90deg,#c9972e,#ffe39a,#c9972e)}
+.giftbtn .bow{position:absolute;left:50%;bottom:146px;width:90px;height:44px;margin-left:-45px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.giftbtn .bow::before,.giftbtn .bow::after{content:"";position:absolute;bottom:0;width:42px;height:34px;border-radius:50% 50% 10% 50%;border:9px solid #ffcf4a;box-sizing:border-box}
+.giftbtn .bow::before{left:0;transform:rotate(-18deg)}.giftbtn .bow::after{right:0;transform:scaleX(-1) rotate(-18deg)}
+.giftbtn.s1{animation:wig .35s}.giftbtn.s2{animation:wig2 .45s}.giftbtn.s3{animation:wig3 .5s}
+@keyframes wig{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+@keyframes wig2{20%{transform:rotate(-10deg) scale(1.05)}60%{transform:rotate(10deg) scale(1.08)}}
+@keyframes wig3{15%{transform:rotate(-14deg) scale(1.1)}45%{transform:rotate(14deg) scale(1.14)}75%{transform:rotate(-8deg) scale(1.16)}}
+.giftbtn.open .lid{transform:translateY(-90px) rotate(-28deg)}.giftbtn.open .bow{transform:translateY(-110px) rotate(20deg)}
+.taps{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.taps i{width:14px;height:14px;border-radius:50%;border:3px solid #ffcf4a}
+.taps i.on{background:#ffcf4a}
+.replay{background:none;border:0;color:#ffe7a6;text-decoration:underline;font-weight:800;cursor:pointer;min-height:44px;margin-top:4px}
+@media(prefers-reduced-motion:reduce){.clue .card,.giftbtn{animation:none!important}}
 /* ---------- Wider screens ---------- */
 @media(min-width:860px){
   .grid{grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-areas:"count main" "side main";grid-template-rows:auto 1fr;column-gap:22px;align-items:start}
@@ -494,23 +538,71 @@ const idxOf=n=>FAM.findIndex(f=>f[0]===n);
 async function doReveal(btn){const [n]=FAM[cur],msg=document.getElementById('msg'),pin=(document.getElementById('pin').value||'').trim();
   if(!/^\d{4}$/.test(pin)){msg.innerHTML=err('La clave tiene 4 números.');return}
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
-  if(DEMO){const others=FAM.filter(f=>f[0]!==n);const a=others[Math.floor(Math.random()*others.length)][0];
+  if(DEMO){const others=FAM.filter(f=>f[0]!==n);let hsh=0;for(let q=0;q<n.length;q++)hsh=(hsh*31+n.charCodeAt(q))>>>0;const a=others[hsh%others.length][0];
     return show({amigo:a,deseos:['Un termo para café','Algo para la cocina','Cualquier cosa menos medias'],gustos:'El café, bailar salsa y el Once Caldas',tallas:'Camisa M, zapato 38'})}
   busy(btn,true);btn.textContent='Buscando en el sombrero…';
   try{const j=await api({accion:'amigo',nombre:n,pin});if(j.cerrado){msg.innerHTML=err('El raspado todavía está cerrado. Sergio avisa cuando se abra.');busy(btn,false);return}
     pinOk=pin;show(j)}catch(e){msg.innerHTML=err(e.message);busy(btn,false)}}
-function show(j){const [n]=FAM[cur],ai=idxOf(j.amigo);
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const DRUM=()=>{for(let i=0;i<14;i++)beep([[90+Math.random()*40,i*.07,.06,'sawtooth']])};
+const BOING=()=>beep([[420,0,.12,'sine'],[260,.1,.25,'sine']]);
+const WHOOSH=()=>beep([[300,0,.25,'sawtooth'],[900,.05,.2,'triangle']]);
+function show(j,replay){const [n]=FAM[cur],ai=idxOf(j.amigo);
   let seen=false;try{seen=localStorage.getItem('rasp-'+n)==='1'}catch(e){}
-  if(seen){ticket(j,ai,true);return}
-  // 1. El sombrero gira entre las caras
-  const pool=FAM.map((f,i)=>i).filter(i=>FAM[i][0]!==n);
-  box.innerHTML=`<div class="shuffle"><h2 class="goldtext">Mezclando el sombrero…</h2><p class="q">Nadie se saca a sí mismo y nadie se repite.</p><div class="slot" id="slot"></div><div class="drum"><i></i><i></i><i></i></div></div>`;
-  box.scrollTop=0;const slot=document.getElementById('slot');
-  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let t=0,delay=55,last=-1,steps=0;
-  const spin=()=>{let k;do{k=pool[Math.floor(Math.random()*pool.length)]}while(k===last&&pool.length>1);last=k;
-    slot.innerHTML=pw(k);TICK();steps++;t+=delay;delay=delay*1.09+4;
-    if(t<2800&&!reduce)setTimeout(spin,delay);else setTimeout(()=>ticket(j,ai,false),350)};
-  spin();
+  if(seen&&!replay){ticket(j,ai,true);return}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){ticket(j,ai,false);return}
+  wheel(j,ai);
+}
+// 1. Ruleta 3D con amagos falsos
+function wheel(j,ai){const [n]=FAM[cur];
+  const others=FAM.map((f,i)=>i).filter(i=>FAM[i][0]!==n);
+  for(let i=others.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));const t=others[i];others[i]=others[k];others[k]=t}
+  const items=others.concat(['?']);const N=items.length,step=360/N,R=Math.round(48/Math.tan(Math.PI/N))+46;
+  box.innerHTML=`<div class="stage"><h2 class="goldtext">La ruleta de la familia</h2><p class="q" id="wq">Girando… ¿quién te tocará?</p>
+    <div class="wheel"><div class="spot"></div><div class="ring3d" id="wring">${items.map((k,i)=>`<div class="it${k==='?'?' q':''}" data-i="${i}" style="transform:rotateY(${i*step}deg) translateZ(${R}px)">${k==='?'?'<span class="qm">?</span>':pw(k)}</div>`).join('')}</div></div>
+    <div class="fake" id="fake"></div></div>`;
+  box.scrollTop=0;const ring=document.getElementById('wring'),fake=document.getElementById('fake'),wq=document.getElementById('wq');
+  // amagos: 1 o 2 caras falsas (nunca la real ni la propia)
+  const pool=items.map((k,i)=>i).filter(i=>items[i]!=='?'&&items[i]!==ai);
+  const nFake=Math.random()<.35?1:2;const stops=[];for(let f=0;f<nFake;f++)stops.push(rnd(pool));
+  stops.push(N-1);// final: el "?"
+  let angle=0,si=0;
+  const ease=t=>1-Math.pow(1-t,3);
+  function spinTo(idx,turns,dur,cb){const from=angle;let target=-idx*step;while(target>from-360*turns)target-=360;const t0=performance.now();let lastTick=0;
+    (function fr(){const now=performance.now();const t=Math.min(1,(now-t0)/dur);angle=from+(target-from)*ease(t);ring.style.transform=`translateZ(-${R}px) rotateY(${angle}deg)`;
+      const cell=Math.round(-angle/step);if(cell!==lastTick){lastTick=cell;if(t<.97)TICK()}
+      if(t<1)requestAnimationFrame(fr);else cb()})()}
+  function next(){const idx=stops[si++];const last=si===stops.length;
+    ring.querySelectorAll('.it').forEach(e=>e.classList.remove('hit'));fake.className='fake';fake.textContent='';
+    spinTo(idx,last?2:(si===1?3:2),last?2600:2300+Math.random()*700,()=>{
+      const el=ring.querySelector(`[data-i="${idx}"]`);if(el)el.classList.add('hit');
+      if(!last){fake.textContent='¿Será '+FAM[items[idx]][0]+'?';DRUM();wq.textContent='Mmm…';
+        setTimeout(()=>{fake.className='fake no';fake.textContent=rnd(['¡Nooo! El sombrero se arrepintió','¡Mentira! Sigue girando','Casi… pero no','¡Ja! Te la creíste']);BOING();wq.textContent='Otra vuelta…';setTimeout(next,1100)},1300)}
+      else{wq.textContent='El sombrero ya decidió…';fake.textContent='¡Sorpresa!';WHOOSH();setTimeout(()=>clue(j,ai),1300)}})}
+  next();
+}
+// 2. Pista al azar
+function clue(j,ai){const name=j.amigo||'';const des=(j.deseos||[]).filter(Boolean);
+  const opts=[];
+  if(des.length)opts.push(['Pista: pidió',rnd(des)]);
+  if(j.gustos)opts.push(['Pista: le gusta',String(j.gustos).split(/[,.;]| y /)[0].trim()||j.gustos]);
+  if(j.tallas)opts.push(['Pista: su talla',j.tallas]);
+  opts.push(['Pista: su nombre tiene',name.replace(/\s/g,'').length+' letras']);
+  const c=rnd(opts);
+  box.innerHTML=`<div class="stage"><h2 class="goldtext">Una pista antes de abrir</h2><p class="q">¿Ya te imaginas quién es?</p>
+    <div class="clue"><div class="card"><small>${esc(c[0])}</small><b>${esc(c[1])}</b></div></div>
+    <button class="btn" data-a="to-gift" style="margin-top:22px">Abrir el regalo</button></div>`;box.scrollTop=0;beep([[660,0,.12],[880,.12,.18]]);
+  box._rev={j,ai};
+}
+// 3. Regalo que se toca 3 veces
+function gift(){const {j,ai}=box._rev;let taps=0;
+  box.innerHTML=`<div class="stage"><h2 class="goldtext">¡Sacúdelo!</h2><p class="q" id="gq">Toca el regalo 3 veces para abrirlo.</p>
+    <button class="giftbtn" id="gb" aria-label="Regalo"><span class="box"></span><span class="lid"></span><span class="bow"></span></button>
+    <div class="taps"><i></i><i></i><i></i></div></div>`;box.scrollTop=0;
+  const gb=document.getElementById('gb'),gq=document.getElementById('gq'),dots=box.querySelectorAll('.taps i');
+  gb.addEventListener('click',()=>{if(taps>=3)return;taps++;dots[taps-1].classList.add('on');gb.className='giftbtn';void gb.offsetWidth;gb.classList.add('s'+taps);
+    beep([[300+taps*160,0,.1,'square']]);gq.textContent=['¡Eso! Otra vez…','¡Más duro!','¡Se abre!'][taps-1];
+    if(taps===3){setTimeout(()=>{gb.classList.add('open');confetti();WHOOSH();setTimeout(()=>ticket(j,ai,false),900)},450)}});
 }
 function ticket(j,ai,seen){const [n]=FAM[cur],name=j.amigo,roast=ROAST[(n.length*7+name.length)%ROAST.length];
   const des=(j.deseos||[]).filter(Boolean);
@@ -522,7 +614,8 @@ function ticket(j,ai,seen){const [n]=FAM[cur],name=j.amigo,roast=ROAST[(n.length
     ${seen?'':'<div class="meter"><b id="mt"></b></div>'}</div>
     ${seen?'':'<p class="secret">Raspa con el dedo la parte dorada. Sin trampa: nadie más lo puede ver.</p>'}
     ${carta}<p class="secret">Es secreto hasta el 24. Si lo cuentas, Papá Noel te bloquea.</p>
-    <button class="btn" data-a="close" style="margin-top:14px">Listo, guardo el secreto</button>`;
+    <button class="btn" data-a="close" style="margin-top:14px">Listo, guardo el secreto</button>${seen?'<button class="replay" data-a="replay">Ver la sorpresa otra vez</button>':''}`;
+  box._last=j;
   box.scrollTop=0;if(!seen)foil(n);
 }
 function foil(n){const c=document.getElementById('foil');if(!c)return;const R=c.getBoundingClientRect(),W=R.width,H=R.height,dp=window.devicePixelRatio||1;
@@ -557,7 +650,7 @@ faces.addEventListener('click',e=>{const b=e.target.closest('.face');if(b)openAs
 sheet.addEventListener('click',e=>{if(e.target===sheet){sheet.hidden=true;return}const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
   if(k==='close')sheet.hidden=true;else if(k==='si'||k==='no')openForm(k);else if(k==='edit-si')openForm('si',box._d);
   else if(k==='back'){const p=pinOk;openAsk(cur);if(p&&state(FAM[cur][0])){pinOk=p;box.innerHTML=`${xBtn}${pw(cur)}<h2>${esc(FAM[cur][0])}</h2><p class="q">¿Juegas amigo secreto este año?</p><button class="btn" data-a="edit-si">¡Sí, juego!</button><button class="btn ghost" data-a="no">Este año paso</button>`}}
-  else if(k==='login')doLogin(a);else if(k==='save')doSave(a);else if(k==='reveal')doReveal(a)});
+  else if(k==='login')doLogin(a);else if(k==='save')doSave(a);else if(k==='reveal')doReveal(a);else if(k==='to-gift')gift();else if(k==='replay')show(box._last,true)});
 box.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;const b=box.querySelector(f==='reveal'?'[data-a="reveal"]':f==='login'?'[data-a="login"]':'[data-a="save"]');if(b)b.click()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sheet.hidden=true});
 // Inclinación de la foto familiar
