@@ -49,9 +49,9 @@ function out_(o) {
 }
 
 function estado_() {
-  const m = filas_(hoja_()), est = {};
-  Object.keys(m).forEach(n => est[n] = m[n].juega);
-  return { ok: true, estado: est, sorteo: !!props_().getProperty('SORTEO'), revelado: props_().getProperty('REVELADO') === 'si' };
+  const m = filas_(hoja_()), est = {}, car = {};
+  Object.keys(m).forEach(n => { est[n] = m[n].juega; car[n] = m[n].d.some(x => String(x || '').trim() !== ''); });
+  return { ok: true, estado: est, cartas: car, sorteo: !!props_().getProperty('SORTEO'), revelado: props_().getProperty('REVELADO') === 'si' };
 }
 
 function doGet() { return out_(estado_()); }
@@ -89,6 +89,7 @@ function doPost(e) {
 
     if (b.accion === 'amigo') {
       if (props_().getProperty('REVELADO') !== 'si') return out_({ ok: false, cerrado: true });
+      if (!f || !f.d.some(x => String(x || '').trim() !== '')) return out_({ ok: false, faltaCarta: true });
       const s = JSON.parse(props_().getProperty('SORTEO') || '{}'), r = s[n];
       if (!r) return out_({ ok: false, error: 'No estás en el sorteo.' });
       const fr = m[r] || { d: [], g: '', t: '' };

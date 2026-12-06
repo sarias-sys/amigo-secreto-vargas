@@ -454,7 +454,7 @@ const state=n=>EST[n]||'';
 const pw=(i,cls='')=>{const [n,f,a]=FAM[i];return `<span class="pw ${cls}"><span class="rim"></span><img src="${f||avatar(n,i)}" alt="" loading="lazy"><span class="gloss"></span>${ACC[a]||''}</span>`};
 function renderFaces(){
   document.getElementById('faces').innerHTML=FAM.map(([n,f],i)=>{const s=state(n);
-    return `<button class="face" data-i="${i}" aria-label="${esc(n)}"><span class="float" style="--d:-${(i*0.37)%6}s">${pw(i,s)}</span><span class="n">${esc(n)}</span>${s==='si'?'<span class="st si">Juega</span>':s==='no'?'<span class="st no">Pasa</span>':!f?'<span class="st ft">Falta foto</span>':''}</button>`}).join('');
+    return `<button class="face" data-i="${i}" aria-label="${esc(n)}"><span class="float" style="--d:-${(i*0.37)%6}s">${pw(i,s)}</span><span class="n">${esc(n)}</span>${s==='si'&&CART[n]===false?'<span class="st ft">Falta su carta</span>':s==='si'?'<span class="st si">Juega</span>':s==='no'?'<span class="st no">Pasa</span>':!f?'<span class="st ft">Falta foto</span>':''}</button>`}).join('');
   const c=FAM.filter(([n])=>state(n)==='si').length,pct=Math.round(c/FAM.length*100);
   document.getElementById('cnt').textContent=`${c}/${FAM.length}`;
   document.getElementById('ring').style.setProperty('--p',pct);
@@ -466,11 +466,11 @@ let cur=null,pinOk='';
 async function api(body){
   if(!API)throw new Error('La plataforma todavía no está conectada. Intenta más tarde.');
   const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});
-  const j=await r.json();if(!j.ok&&!j.cerrado)throw Object.assign(new Error(j.error||'Algo falló. Intenta otra vez.'),{j});return j;
+  const j=await r.json();if(!j.ok&&!j.cerrado&&!j.faltaCarta)throw Object.assign(new Error(j.error||'Algo falló. Intenta otra vez.'),{j});return j;
 }
-let REV=false;
+let REV=false,CART={};
 const DEMO=/demo/.test(location.search+location.hash);
-async function load(){if(DEMO){applyReveal();return}if(!API)return;try{const r=await fetch(API);const j=await r.json();if(j.ok){EST=j.estado||{};REV=!!j.revelado;loaded=true;renderFaces();applyReveal()}}catch(e){}}
+async function load(){if(DEMO)applyReveal();if(!API)return;try{const r=await fetch(API);const j=await r.json();if(j.ok){EST=j.estado||{};CART=j.cartas||{};REV=!!j.revelado;loaded=true;renderFaces();applyReveal()}}catch(e){}}
 function applyReveal(){if(!(REV||DEMO))return;
   document.body.classList.add('reveal');if(DEMO)document.body.classList.add('demo-on');
   const st=document.getElementById('step2');st.classList.remove('lock');
@@ -524,8 +524,18 @@ async function doSave(btn){const [n]=FAM[cur],ans=btn.dataset.ans,msg=document.g
   const pin=pinOk||(document.getElementById('pin').value||'').trim();
   if(!/^\d{4}$/.test(pin)){msg.innerHTML=err('Crea una clave de 4 números.');var pf=document.getElementById('pin');if(pf)pf.focus();return}
   const v=id=>{const el=document.getElementById(id);return ((el&&el.value)||'').trim()};
-  busy(btn,true);try{await api({accion:'guardar',nombre:n,pin,juega:ans,deseos:[v('w0'),v('w1'),v('w2')],gustos:v('gg'),tallas:v('tt')});pinOk=pin;done(ans)}
+  if(ans==='si'&&!v('w0')&&!v('w1')&&!v('w2')){msg.innerHTML=err('Escribe al menos un deseo. Tu amigo secreto necesita una pista.');var w=document.getElementById('w0');if(w)w.focus();return}
+  if(DEMO&&THEN_REVEAL){CART[n]=true;THEN_REVEAL=false;renderFaces();return revealAfterCarta()}
+  busy(btn,true);try{await api({accion:'guardar',nombre:n,pin,juega:ans,deseos:[v('w0'),v('w1'),v('w2')],gustos:v('gg'),tallas:v('tt')});pinOk=pin;
+    if(ans==='si')CART[n]=true;if(THEN_REVEAL&&ans==='si'){THEN_REVEAL=false;renderFaces();return revealAfterCarta()}done(ans)}
   catch(e){msg.innerHTML=err(e.message);busy(btn,false)}}
+
+function revealAfterCarta(){box.innerHTML=`${xBtn}${pw(cur,'si')}<h2>¡Carta guardada!</h2><p class="q">Ahora sí: a girar la ruleta.</p><form class="form" data-f="reveal" hidden><input id="pin" value="${esc(pinOk)}"></form><div id="msg"></div><button class="btn red" data-a="reveal">Girar la ruleta</button>`;box.scrollTop=0;confetti()}
+let THEN_REVEAL=false;
+function needCarta(){THEN_REVEAL=true;openForm('si');
+  const h=box.querySelector('.res h3'),p=box.querySelector('.res>p');if(h)h.textContent='¡Primero tu carta!';
+  if(p)p.textContent='Antes de girar la ruleta, cuéntale a tu amigo secreto qué quieres. Sin carta no hay ruleta.';
+  const u=box.querySelector('.undo');if(u)u.remove();const b=box.querySelector('[data-a="save"]');if(b)b.textContent='Guardar y girar la ruleta';}
 
 // ---------- Descubrir ----------
 const ROAST=['Ya puedes ir sacando la billetera.','Dice que es fácil de complacer. Nadie le cree.','Suerte. La vas a necesitar.','Shhh. Si lo cuentas, Papá Noel te bloquea.','Nada de medias, por favor. Bueno, a menos que sean muy bonitas.','Te tocó alguien que sí se fija en la marca.','Regálale con amor. Y con factura, por si acaso.','La familia confía en ti. Más o menos.'];
@@ -538,10 +548,11 @@ const idxOf=n=>FAM.findIndex(f=>f[0]===n);
 async function doReveal(btn){const [n]=FAM[cur],msg=document.getElementById('msg'),pin=(document.getElementById('pin').value||'').trim();
   if(!/^\d{4}$/.test(pin)){msg.innerHTML=err('La clave tiene 4 números.');return}
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  if(DEMO&&CART[n]===false){pinOk=pin;return needCarta()}
   if(DEMO){const others=FAM.filter(f=>f[0]!==n);let hsh=0;for(let q=0;q<n.length;q++)hsh=(hsh*31+n.charCodeAt(q))>>>0;const a=others[hsh%others.length][0];
     return show({amigo:a,deseos:['Un termo para café','Algo para la cocina','Cualquier cosa menos medias'],gustos:'El café, bailar salsa y el Once Caldas',tallas:'Camisa M, zapato 38'})}
   busy(btn,true);btn.textContent='Buscando en el sombrero…';
-  try{const j=await api({accion:'amigo',nombre:n,pin});if(j.cerrado){msg.innerHTML=err('El raspado todavía está cerrado. Sergio avisa cuando se abra.');busy(btn,false);return}
+  try{const j=await api({accion:'amigo',nombre:n,pin});if(j.faltaCarta){pinOk=pin;return needCarta()}if(j.cerrado){msg.innerHTML=err('El raspado todavía está cerrado. Sergio avisa cuando se abra.');busy(btn,false);return}
     pinOk=pin;show(j)}catch(e){msg.innerHTML=err(e.message);busy(btn,false)}}
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const DRUM=()=>{for(let i=0;i<14;i++)beep([[90+Math.random()*40,i*.07,.06,'sawtooth']])};
@@ -648,7 +659,7 @@ faces.addEventListener('pointermove',e=>tilt(e),{passive:true});faces.addEventLi
 faces.addEventListener('pointerdown',e=>tilt(e),{passive:true});
 faces.addEventListener('click',e=>{const b=e.target.closest('.face');if(b)openAsk(+b.dataset.i)});
 sheet.addEventListener('click',e=>{if(e.target===sheet){sheet.hidden=true;return}const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
-  if(k==='close')sheet.hidden=true;else if(k==='si'||k==='no')openForm(k);else if(k==='edit-si')openForm('si',box._d);
+  if(k==='close'){sheet.hidden=true;THEN_REVEAL=false}else if(k==='si'||k==='no')openForm(k);else if(k==='edit-si')openForm('si',box._d);
   else if(k==='back'){const p=pinOk;openAsk(cur);if(p&&state(FAM[cur][0])){pinOk=p;box.innerHTML=`${xBtn}${pw(cur)}<h2>${esc(FAM[cur][0])}</h2><p class="q">¿Juegas amigo secreto este año?</p><button class="btn" data-a="edit-si">¡Sí, juego!</button><button class="btn ghost" data-a="no">Este año paso</button>`}}
   else if(k==='login')doLogin(a);else if(k==='save')doSave(a);else if(k==='reveal')doReveal(a);else if(k==='to-gift')gift();else if(k==='replay')show(box._last,true)});
 box.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;const b=box.querySelector(f==='reveal'?'[data-a="reveal"]':f==='login'?'[data-a="login"]':'[data-a="save"]');if(b)b.click()});
