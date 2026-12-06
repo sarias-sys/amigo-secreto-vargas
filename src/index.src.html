@@ -241,6 +241,15 @@ background:radial-gradient(circle at 32% 28%,#fff3c4,#ffcf4a 40%,#b8860b);box-sh
 .taps i.on{background:#ffcf4a}
 .replay{background:none;border:0;color:#ffe7a6;text-decoration:underline;font-weight:800;cursor:pointer;min-height:44px;margin-top:4px}
 @media(prefers-reduced-motion:reduce){.clue .card,.giftbtn{animation:none!important}}
+
+/* ---------- Clave equivocada ---------- */
+.box.shake{animation:boxshake .5s}
+@keyframes boxshake{15%{transform:translateX(-14px) rotate(-2deg)}35%{transform:translateX(12px) rotate(2deg)}55%{transform:translateX(-8px)}75%{transform:translateX(6px)}}
+.pw.busted::after{content:"¡SOSPECHOSO!";position:absolute;left:-14%;right:-14%;top:42%;transform:translateZ(40px) rotate(-14deg);text-align:center;font-family:"Lilita One",Impact,sans-serif;font-size:22px;letter-spacing:.04em;color:#e23b3b;border:4px solid #e23b3b;border-radius:10px;background:rgba(255,247,234,.92);padding:2px 4px;box-shadow:0 6px 14px rgba(0,0,0,.4);animation:stamp .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes stamp{from{transform:translateZ(40px) rotate(-14deg) scale(2.6);opacity:0}to{transform:translateZ(40px) rotate(-14deg) scale(1);opacity:1}}
+.err.fun{font-size:16px;text-align:center}
+.err.fun small{display:block;font-weight:700;font-size:13px;margin-top:4px;color:#ffd2d2}
+@media(prefers-reduced-motion:reduce){.box.shake{animation:none}}
 /* ---------- Wider screens ---------- */
 @media(min-width:860px){
   .grid{grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-areas:"count main" "side main";grid-template-rows:auto 1fr;column-gap:22px;align-items:start}
@@ -478,7 +487,7 @@ function applyReveal(){if(!(REV||DEMO))return;
   const lead=document.querySelector('.main .lead');if(lead)lead.textContent='¡Llegó el momento! Toca tu cara, escribe tu clave y raspa para descubrir a quién le regalas.';}
 const xBtn='<button class="x" data-a="close" aria-label="Cerrar">×</button>';
 const err=m=>`<p class="err" role="alert">${esc(m)}</p>`;
-function openAsk(i){cur=i;pinOk='';const [n]=FAM[i],s=state(n);
+function openAsk(i){cur=i;pinOk='';BADN=0;const [n]=FAM[i],s=state(n);
   if((REV&&s==='si')||DEMO){box.innerHTML=`${xBtn}${pw(i,'si')}<h2>${esc(n)}</h2><p class="q">Escribe tu clave para descubrir a tu amigo secreto.</p>
     <form class="form" data-f="reveal"><label for="pin">Tu clave<small>${DEMO?'En la demostración sirve cualquier número de 4 cifras.':'Los 4 números que creaste. Si nunca creaste una, inventa una ahora y queda como tuya.'}</small></label><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required></form>
     <div id="msg"></div><button class="btn red" data-a="reveal">Descubrir a mi amigo secreto</button>${DEMO?'':'<button class="btn ghost" data-a="login">Solo quiero editar mi carta</button>'}`;
@@ -519,7 +528,7 @@ async function doLogin(btn){const [n]=FAM[cur],pin=(document.getElementById('pin
     box.innerHTML=`${xBtn}${pw(cur,j.juega)}<h2>${esc(n)}</h2><p class="q">¿Qué quieres cambiar?</p>
       <button class="btn" data-a="edit-si">${j.juega==='si'?'Editar mi carta':'Ahora sí juego'}</button><button class="btn ghost" data-a="no">${j.juega==='si'?'Mejor no juego':'Sigo sin jugar'}</button>`;
     box._d=j;}
-  catch(e){msg.innerHTML=err(e.message);busy(btn,false)}}
+  catch(e){busy(btn,false);if(e.j&&e.j.clave)return badPin();msg.innerHTML=err(e.message)}}
 async function doSave(btn){const [n]=FAM[cur],ans=btn.dataset.ans,msg=document.getElementById('msg');
   const pin=pinOk||(document.getElementById('pin').value||'').trim();
   if(!/^\d{4}$/.test(pin)){msg.innerHTML=err('Crea una clave de 4 números.');var pf=document.getElementById('pin');if(pf)pf.focus();return}
@@ -531,6 +540,19 @@ async function doSave(btn){const [n]=FAM[cur],ans=btn.dataset.ans,msg=document.g
   catch(e){msg.innerHTML=err(e.message);busy(btn,false)}}
 
 function revealAfterCarta(){box.innerHTML=`${xBtn}${pw(cur,'si')}<h2>¡Carta guardada!</h2><p class="q">Ahora sí: a girar la ruleta.</p><form class="form" data-f="reveal" hidden><input id="pin" value="${esc(pinOk)}"></form><div id="msg"></div><button class="btn red" data-a="reveal">Girar la ruleta</button>`;box.scrollTop=0;confetti()}
+// ---------- Clave equivocada ----------
+let BADN=0;
+const BADMSG=['¡Impostor detectado!','Esa clave no es. ¿Seguro eres tú?','La abuela está mirando…','Papá Noel ya te anotó en la lista de los malos.','Mmm… huele a primo curioso.','¡Alto ahí! Esa cara no coincide con la clave.','Clave incorrecta. El reno no te deja pasar.'];
+function badPin(){BADN++;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  beep([[160,0,.25,'sawtooth'],[120,.22,.35,'sawtooth']]);
+  box.classList.remove('shake');void box.offsetWidth;box.classList.add('shake');
+  const p=box.querySelector('.pw');if(p){p.classList.remove('busted');void p.offsetWidth;p.classList.add('busted')}
+  const extra=BADN>=3?'¿Se te olvidó? Escríbele a Sergio por WhatsApp y te ayuda a recuperarla.':BADN===2?'Último aviso antes de llamar a la tía.':'Intenta otra vez.';
+  const msg=document.getElementById('msg');if(msg)msg.innerHTML=`<p class="err fun" role="alert">${esc(BADMSG[Math.floor(Math.random()*BADMSG.length)])}<small>${esc(extra)}</small></p>`;
+  const i=document.getElementById('pin');if(i){i.value='';i.focus()}
+}
+
 let THEN_REVEAL=false;
 function needCarta(){THEN_REVEAL=true;openForm('si');
   const h=box.querySelector('.res h3'),p=box.querySelector('.res>p');if(h)h.textContent='¡Primero tu carta!';
@@ -553,7 +575,7 @@ async function doReveal(btn){const [n]=FAM[cur],msg=document.getElementById('msg
     return show({amigo:a,deseos:['Un termo para café','Algo para la cocina','Cualquier cosa menos medias'],gustos:'El café, bailar salsa y el Once Caldas',tallas:'Camisa M, zapato 38'})}
   busy(btn,true);btn.textContent='Buscando en el sombrero…';
   try{const j=await api({accion:'amigo',nombre:n,pin});if(j.faltaCarta){pinOk=pin;return needCarta()}if(j.cerrado){msg.innerHTML=err('El raspado todavía está cerrado. Sergio avisa cuando se abra.');busy(btn,false);return}
-    pinOk=pin;show(j)}catch(e){msg.innerHTML=err(e.message);busy(btn,false)}}
+    pinOk=pin;BADN=0;show(j)}catch(e){busy(btn,false);if(e.j&&e.j.clave)return badPin();msg.innerHTML=err(e.message)}}
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const DRUM=()=>{for(let i=0;i<14;i++)beep([[90+Math.random()*40,i*.07,.06,'sawtooth']])};
 const BOING=()=>beep([[420,0,.12,'sine'],[260,.1,.25,'sine']]);
