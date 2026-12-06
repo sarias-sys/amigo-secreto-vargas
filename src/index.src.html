@@ -158,6 +158,45 @@ background:radial-gradient(circle at 32% 28%,#ff9a9a,#e23b3b 40%,#7a0f0f);box-sh
   .hero p.sub{margin-left:0}
   .hero h1{font-size:clamp(56px,6.4vw,92px)}
 }
+
+/* ---------- Descubrir (raspado) ---------- */
+.revcta{display:none;margin:22px auto 0;max-width:520px}
+body.reveal .revcta{display:block}
+.revcta .btn{font-size:18px}
+.demo{display:none;position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:70;background:#ffcf4a;color:#2b1a08;font-weight:900;font-size:13px;padding:6px 14px;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+body.demo-on .demo{display:block}
+.shuffle h2{font-size:30px}
+.slot{position:relative;width:180px;height:180px;margin:64px auto 8px;perspective:600px}
+.slot .pw{width:180px;margin:0;animation:spinf .12s linear}
+@keyframes spinf{from{transform:rotateY(70deg) scale(.9);opacity:.4}to{transform:none;opacity:1}}
+.slot::after{content:"";position:absolute;left:50%;bottom:-14px;width:120px;height:14px;margin-left:-60px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(4px)}
+.drum{display:flex;justify-content:center;gap:6px;margin-top:18px}
+.drum i{width:10px;height:10px;border-radius:50%;background:rgba(255,207,74,.3);animation:drum .6s ease-in-out infinite}
+.drum i:nth-child(2){animation-delay:.1s}.drum i:nth-child(3){animation-delay:.2s}
+@keyframes drum{50%{background:#ffcf4a;transform:translateY(-6px)}}
+.ticket{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;position:relative;border-radius:22px;padding:14px;border:7px solid transparent;margin-top:6px;
+background-image:linear-gradient(#b51f2b,#7d1220),repeating-linear-gradient(45deg,#fff 0 11px,#e23b3b 11px 22px);background-origin:border-box;background-clip:padding-box,border-box;box-shadow:0 24px 40px -18px #000}
+.tk-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.tk-h h3{font-size:26px;color:#fff;text-shadow:0 2px 0 #6e1010}
+.tk-h span{font-size:12px;font-weight:900;background:#ffcf4a;color:#2b1a08;border-radius:999px;padding:3px 10px;white-space:nowrap;transform:rotate(4deg)}
+.scr{position:relative;border-radius:16px;overflow:hidden;height:340px;background:radial-gradient(circle at 50% 30%,#fffdf6,#ffe6a8)}
+.scr .reveal{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px 14px 14px;text-align:center;color:#2b1a08}
+.scr .reveal .pw{width:150px;margin:0 0 10px}
+.scr .reveal small{font-weight:900;color:#a04a14;font-size:15px}
+.scr .reveal b{display:block;font-family:"Lilita One",Impact,sans-serif;font-weight:400;font-size:42px;line-height:1.05;color:#c81e2b}
+.scr .reveal p{margin:4px 0 0;font-weight:800;font-size:14px;color:#5c3a12;max-width:30ch}
+#foil{position:absolute;top:0;left:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity .7s}
+#foil.gone{opacity:0;pointer-events:none}
+.meter{height:10px;border-radius:999px;background:rgba(255,255,255,.18);margin-top:12px;overflow:hidden}
+.meter b{display:block;height:100%;width:0;background:repeating-linear-gradient(45deg,#ffcf4a 0 10px,#fff 10px 20px);transition:width .2s}
+.carta{text-align:left;margin-top:18px;padding:16px;border-radius:20px;background:rgba(3,20,14,.45);border:1px solid rgba(255,240,210,.18);animation:pop .5s cubic-bezier(.2,.9,.3,1.15)}
+.carta h4{font-family:"Lilita One",sans-serif;font-weight:400;font-size:22px;margin:0 0 8px;color:#ffe7a6}
+.carta ul{margin:0 0 10px;padding-left:20px;font-weight:700}
+.carta li{margin:4px 0}
+.carta dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:0}
+.carta dt{color:#cfe1d6;font-weight:800}.carta dd{margin:0;font-weight:700}
+.carta .none{color:#cfe1d6;font-weight:700;margin:0 0 10px}
+.secret{font-size:13px;color:#cfe1d6;font-weight:700;margin:14px 0 0}
 /* ---------- Wider screens ---------- */
 @media(min-width:860px){
   .grid{grid-template-columns:minmax(0,340px) minmax(0,1fr);grid-template-areas:"count main" "side main";grid-template-rows:auto 1fr;column-gap:22px;align-items:start}
@@ -203,6 +242,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.APP_OK
       <span class="kick">Familia Vargas · 24 de diciembre</span>
       <h1 class="goldtext">Amigo secreto Vargas</h1>
       <p class="sub">Bienvenidos. Que empiece el misterio.</p>
+      <div class="revcta"><button class="btn red" id="revBtn">¡Descubre a tu amigo secreto!</button></div>
     </div>
     <figure class="polaroid" id="polaroid">
       <span class="pin" aria-hidden="true"></span>
@@ -219,7 +259,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.APP_OK
     </section>
     <aside class="side">
       <div class="step glass"><span class="orb">1</span><p><strong>Confirma que juegas</strong>Toca tu cara, escribe tu carta (qué quieres, qué te gusta, tallas) y crea tu clave. Solo la verá quien te saque.</p></div>
-      <div class="step glass lock"><span class="orb dim">2</span><p><strong>Raspa y descubre <span class="tagc">Cerrado por ahora</span></strong>Todavía faltan Vargas por confirmar. Cuando estemos todos, se abre la tarjeta para raspar y ver a quién le regalas.</p></div>
+      <div class="step glass lock" id="step2"><span class="orb dim">2</span><p><strong>Raspa y descubre <span class="tagc">Cerrado por ahora</span></strong>Todavía faltan Vargas por confirmar. Cuando estemos todos, se abre la tarjeta para raspar y ver a quién le regalas.</p></div>
       <div class="step glass"><span class="orb">3</span><p><strong>Chismea en secreto</strong>Durante diciembre le puedes mandar mensajes anónimos a tu amigo secreto.</p></div>
       <div class="step glass"><span class="orb gold">24</span><p><strong>La gran revelación</strong>Nos vemos en persona, regalo en mano, a descubrir quién era quién.</p></div>
       <div class="photoinfo glass"><span class="orb dim" style="width:44px;height:44px;font-size:20px">?</span><span>¿No tienes foto aquí? Mándasela a Sergio por WhatsApp y te ponemos el gorro.</span></div>
@@ -227,6 +267,7 @@ window.addEventListener('load',function(){setTimeout(function(){if(window.APP_OK
   </div>
 </div>
 
+<div class="demo" id="demo">Modo demostración · nada es real</div>
 <div class="sheet" id="sheet" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
 
 <script>
@@ -383,10 +424,21 @@ async function api(body){
   const r=await fetch(API,{method:'POST',body:JSON.stringify(body)});
   const j=await r.json();if(!j.ok&&!j.cerrado)throw Object.assign(new Error(j.error||'Algo falló. Intenta otra vez.'),{j});return j;
 }
-async function load(){if(!API)return;try{const r=await fetch(API);const j=await r.json();if(j.ok){EST=j.estado||{};loaded=true;renderFaces()}}catch(e){}}
+let REV=false;
+const DEMO=/demo/.test(location.search+location.hash);
+async function load(){if(DEMO){applyReveal();return}if(!API)return;try{const r=await fetch(API);const j=await r.json();if(j.ok){EST=j.estado||{};REV=!!j.revelado;loaded=true;renderFaces();applyReveal()}}catch(e){}}
+function applyReveal(){if(!(REV||DEMO))return;
+  document.body.classList.add('reveal');if(DEMO)document.body.classList.add('demo-on');
+  const st=document.getElementById('step2');st.classList.remove('lock');
+  st.innerHTML='<span class="orb gold">2</span><p><strong>Raspa y descubre <span class="tagc">¡Abierto!</span></strong>Toca tu cara, escribe tu clave y raspa la tarjeta para ver a quién le regalas.</p>';
+  const lead=document.querySelector('.main .lead');if(lead)lead.textContent='¡Llegó el momento! Toca tu cara, escribe tu clave y raspa para descubrir a quién le regalas.';}
 const xBtn='<button class="x" data-a="close" aria-label="Cerrar">×</button>';
 const err=m=>`<p class="err" role="alert">${esc(m)}</p>`;
 function openAsk(i){cur=i;pinOk='';const [n]=FAM[i],s=state(n);
+  if((REV&&s==='si')||DEMO){box.innerHTML=`${xBtn}${pw(i,'si')}<h2>${esc(n)}</h2><p class="q">Escribe tu clave para descubrir a tu amigo secreto.</p>
+    <form class="form" data-f="reveal"><label for="pin">Tu clave<small>${DEMO?'En la demostración sirve cualquier número de 4 cifras.':'Los 4 números que creaste. Si nunca creaste una, inventa una ahora y queda como tuya.'}</small></label><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required></form>
+    <div id="msg"></div><button class="btn red" data-a="reveal">Descubrir a mi amigo secreto</button>${DEMO?'':'<button class="btn ghost" data-a="login">Solo quiero editar mi carta</button>'}`;
+    sheet.hidden=false;box.scrollTop=0;return}
   if(s){box.innerHTML=`${xBtn}${pw(i,s)}<h2>${esc(n)}</h2><p class="q">${s==='si'?'Ya estás adentro. ':'Dijiste que este año pasas. '}Escribe tu clave para ver o cambiar lo que pusiste.</p>
     <form class="form" data-f="login"><label for="pin">Tu clave<small>Los 4 números que creaste. Si le mandaste tu carta a Sergio por WhatsApp y nunca creaste clave, inventa una ahora y queda como tuya.</small></label><input id="pin" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" required></form>
     <div id="msg"></div><button class="btn" data-a="login">Entrar</button>`;}
@@ -431,6 +483,69 @@ async function doSave(btn){const [n]=FAM[cur],ans=btn.dataset.ans,msg=document.g
   busy(btn,true);try{await api({accion:'guardar',nombre:n,pin,juega:ans,deseos:[v('w0'),v('w1'),v('w2')],gustos:v('gg'),tallas:v('tt')});pinOk=pin;done(ans)}
   catch(e){msg.innerHTML=err(e.message);busy(btn,false)}}
 
+// ---------- Descubrir ----------
+const ROAST=['Ya puedes ir sacando la billetera.','Dice que es fácil de complacer. Nadie le cree.','Suerte. La vas a necesitar.','Shhh. Si lo cuentas, Papá Noel te bloquea.','Nada de medias, por favor. Bueno, a menos que sean muy bonitas.','Te tocó alguien que sí se fija en la marca.','Regálale con amor. Y con factura, por si acaso.','La familia confía en ti. Más o menos.'];
+let AC=null;
+function beep(seq){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t0=AC.currentTime;
+  seq.forEach(([f,st,d,ty])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty||'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t0+st);g.gain.exponentialRampToValueAtTime(.22,t0+st+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+st+d);o.connect(g);g.connect(AC.destination);o.start(t0+st);o.stop(t0+st+d+.05)})}catch(e){}}
+const TICK=()=>beep([[1200,0,.04,'square']]);
+const TADA=()=>beep([[523,0,.15],[659,.12,.15],[784,.24,.15],[1047,.38,.7],[784,.38,.7]]);
+const idxOf=n=>FAM.findIndex(f=>f[0]===n);
+async function doReveal(btn){const [n]=FAM[cur],msg=document.getElementById('msg'),pin=(document.getElementById('pin').value||'').trim();
+  if(!/^\d{4}$/.test(pin)){msg.innerHTML=err('La clave tiene 4 números.');return}
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  if(DEMO){const others=FAM.filter(f=>f[0]!==n);const a=others[Math.floor(Math.random()*others.length)][0];
+    return show({amigo:a,deseos:['Un termo para café','Algo para la cocina','Cualquier cosa menos medias'],gustos:'El café, bailar salsa y el Once Caldas',tallas:'Camisa M, zapato 38'})}
+  busy(btn,true);btn.textContent='Buscando en el sombrero…';
+  try{const j=await api({accion:'amigo',nombre:n,pin});if(j.cerrado){msg.innerHTML=err('El raspado todavía está cerrado. Sergio avisa cuando se abra.');busy(btn,false);return}
+    pinOk=pin;show(j)}catch(e){msg.innerHTML=err(e.message);busy(btn,false)}}
+function show(j){const [n]=FAM[cur],ai=idxOf(j.amigo);
+  let seen=false;try{seen=localStorage.getItem('rasp-'+n)==='1'}catch(e){}
+  if(seen){ticket(j,ai,true);return}
+  // 1. El sombrero gira entre las caras
+  const pool=FAM.map((f,i)=>i).filter(i=>FAM[i][0]!==n);
+  box.innerHTML=`<div class="shuffle"><h2 class="goldtext">Mezclando el sombrero…</h2><p class="q">Nadie se saca a sí mismo y nadie se repite.</p><div class="slot" id="slot"></div><div class="drum"><i></i><i></i><i></i></div></div>`;
+  box.scrollTop=0;const slot=document.getElementById('slot');
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let t=0,delay=55,last=-1,steps=0;
+  const spin=()=>{let k;do{k=pool[Math.floor(Math.random()*pool.length)]}while(k===last&&pool.length>1);last=k;
+    slot.innerHTML=pw(k);TICK();steps++;t+=delay;delay=delay*1.09+4;
+    if(t<2800&&!reduce)setTimeout(spin,delay);else setTimeout(()=>ticket(j,ai,false),350)};
+  spin();
+}
+function ticket(j,ai,seen){const [n]=FAM[cur],name=j.amigo,roast=ROAST[(n.length*7+name.length)%ROAST.length];
+  const des=(j.deseos||[]).filter(Boolean);
+  const carta=`<div class="carta" id="carta" ${seen?'':'hidden'}><h4>Lo que ${esc(name)} le pidió al Niño Dios</h4>
+    ${des.length?`<ul>${des.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:'<p class="none">No pidió nada. Te tocará adivinar o preguntarle en secreto.</p>'}
+    <dl><dt>Le gusta</dt><dd>${esc(j.gustos||'—')}</dd><dt>Tallas</dt><dd>${esc(j.tallas||'—')}</dd></dl></div>`;
+  box.innerHTML=`${xBtn}<div class="ticket"><div class="tk-h"><h3>Raspa y descubre</h3><span>Navidad Vargas 2026</span></div>
+    <div class="scr" id="scr"><div class="reveal">${ai>=0?pw(ai,'si'):''}<small>¡Te tocó!</small><b>${esc(name)}</b><p>${esc(roast)}</p></div>${seen?'':'<canvas id="foil" aria-label="Tarjeta para raspar"></canvas>'}</div>
+    ${seen?'':'<div class="meter"><b id="mt"></b></div>'}</div>
+    ${seen?'':'<p class="secret">Raspa con el dedo la parte dorada. Sin trampa: nadie más lo puede ver.</p>'}
+    ${carta}<p class="secret">Es secreto hasta el 24. Si lo cuentas, Papá Noel te bloquea.</p>
+    <button class="btn" data-a="close" style="margin-top:14px">Listo, guardo el secreto</button>`;
+  box.scrollTop=0;if(!seen)foil(n);
+}
+function foil(n){const c=document.getElementById('foil');if(!c)return;const R=c.getBoundingClientRect(),W=R.width,H=R.height,dp=window.devicePixelRatio||1;
+  c.width=W*dp;c.height=H*dp;const x=c.getContext('2d');if(!x)return;x.scale(dp,dp);
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#c9901a');g.addColorStop(.35,'#ffe08a');g.addColorStop(.55,'#e3ab2f');g.addColorStop(.8,'#ffd968');g.addColorStop(1,'#b87d12');
+  x.fillStyle=g;x.fillRect(0,0,W,H);for(let i=0;i<900;i++){x.fillStyle='rgba(255,255,240,'+(Math.random()*.5)+')';x.fillRect(Math.random()*W,Math.random()*H,1.6,1.6)}
+  x.fillStyle='rgba(200,30,43,.16)';for(let i=0;i<14;i++){const sx=(i*73)%W,sy=(i*131)%H;x.beginPath();for(let k=0;k<5;k++){const a=k*1.2566-1.57,b=a+.628;x.lineTo(sx+Math.cos(a)*16,sy+Math.sin(a)*16);x.lineTo(sx+Math.cos(b)*7,sy+Math.sin(b)*7)}x.fill()}
+  x.textAlign='center';x.fillStyle='#7a1414';x.font='46px "Lilita One",Impact,sans-serif';x.fillText('¡RASPA!',W/2,H/2-4);
+  x.font='800 16px Nunito,sans-serif';x.fillStyle='#5c3a12';x.fillText('¿A quién le regalas?',W/2,H/2+28);x.fillText('(no vale gritar)',W/2,H/2+50);
+  x.globalCompositeOperation='destination-out';x.lineCap='round';x.lineJoin='round';x.lineWidth=Math.max(38,W/7);
+  const mt=document.getElementById('mt');let last=null,moves=0,done=false;
+  const pt=e=>{const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return[t.clientX-r.left,t.clientY-r.top]};
+  const check=()=>{const d=x.getImageData(0,0,c.width,c.height).data;let clr=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]<100)clr++}const p=t?clr/t:0;if(mt)mt.style.width=Math.min(100,p/.5*100)+'%';
+    if(p>.5&&!done){done=true;c.classList.add('gone');confetti();TADA();try{localStorage.setItem('rasp-'+n,'1')}catch(e){}
+      setTimeout(()=>{const ct=document.getElementById('carta');if(ct){ct.hidden=false;ct.scrollIntoView({behavior:'smooth',block:'center'})}},900)}};
+  const down=e=>{e.preventDefault();last=pt(e);x.beginPath();x.arc(last[0],last[1],x.lineWidth/2,0,7);x.fill();TICK()};
+  const move=e=>{if(!last)return;e.preventDefault();const p=pt(e);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p;if(++moves%8===0)check()};
+  const up=()=>{if(last){last=null;check()}};
+  if(window.PointerEvent){c.addEventListener('pointerdown',e=>{try{c.setPointerCapture(e.pointerId)}catch(_){}down(e)});c.addEventListener('pointermove',move);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)}
+  else{c.addEventListener('touchstart',down);c.addEventListener('touchmove',move);c.addEventListener('touchend',up);c.addEventListener('mousedown',down);c.addEventListener('mousemove',move);addEventListener('mouseup',up)}
+}
+document.getElementById('revBtn').addEventListener('click',()=>{const f=document.getElementById('faces');f.scrollIntoView({behavior:'smooth',block:'start'})});
+
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const C=['#ffcf4a','#fff','#e23b3b','#3b62b8','#2f9a7c'];for(let i=0;i<70;i++){const s=document.createElement('span');s.className='conf';s.style.left=Math.random()*100+'vw';s.style.background=C[i%5];s.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),3000)}}
 // Inclinación 3D de las medallas
 const faces=document.getElementById('faces');
@@ -442,8 +557,8 @@ faces.addEventListener('click',e=>{const b=e.target.closest('.face');if(b)openAs
 sheet.addEventListener('click',e=>{if(e.target===sheet){sheet.hidden=true;return}const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
   if(k==='close')sheet.hidden=true;else if(k==='si'||k==='no')openForm(k);else if(k==='edit-si')openForm('si',box._d);
   else if(k==='back'){const p=pinOk;openAsk(cur);if(p&&state(FAM[cur][0])){pinOk=p;box.innerHTML=`${xBtn}${pw(cur)}<h2>${esc(FAM[cur][0])}</h2><p class="q">¿Juegas amigo secreto este año?</p><button class="btn" data-a="edit-si">¡Sí, juego!</button><button class="btn ghost" data-a="no">Este año paso</button>`}}
-  else if(k==='login')doLogin(a);else if(k==='save')doSave(a)});
-box.addEventListener('submit',e=>{e.preventDefault();const b=box.querySelector(e.target.dataset.f==='login'?'[data-a="login"]':'[data-a="save"]');if(b)b.click()});
+  else if(k==='login')doLogin(a);else if(k==='save')doSave(a);else if(k==='reveal')doReveal(a)});
+box.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;const b=box.querySelector(f==='reveal'?'[data-a="reveal"]':f==='login'?'[data-a="login"]':'[data-a="save"]');if(b)b.click()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sheet.hidden=true});
 // Inclinación de la foto familiar
 const pol=document.getElementById('polaroid');
