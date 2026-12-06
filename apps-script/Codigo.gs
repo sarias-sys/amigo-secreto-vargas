@@ -93,7 +93,15 @@ function doPost(e) {
       const s = JSON.parse(props_().getProperty('SORTEO') || '{}'), r = s[n];
       if (!r) return out_({ ok: false, error: 'No estás en el sorteo.' });
       const fr = m[r] || { d: [], g: '', t: '' };
-      return out_({ ok: true, amigo: r, deseos: fr.d.filter(String), gustos: fr.g, tallas: fr.t });
+      return out_({ ok: true, amigo: r, deseos: fr.d.filter(String), gustos: fr.g, tallas: fr.t, yaRaspo: props_().getProperty('RASPO_' + n) === 'si' });
+    }
+
+    if (b.accion === 'raspe') {
+      if (props_().getProperty('REVELADO') !== 'si') return out_({ ok: false, cerrado: true });
+      const s2 = JSON.parse(props_().getProperty('SORTEO') || '{}');
+      if (!s2[n]) return out_({ ok: false, error: 'No estás en el sorteo.' });
+      props_().setProperty('RASPO_' + n, 'si');
+      return out_({ ok: true });
     }
 
     return out_({ ok: false, error: 'Acción desconocida.' });

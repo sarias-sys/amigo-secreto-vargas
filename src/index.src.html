@@ -580,9 +580,10 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 const DRUM=()=>{for(let i=0;i<14;i++)beep([[90+Math.random()*40,i*.07,.06,'sawtooth']])};
 const BOING=()=>beep([[420,0,.12,'sine'],[260,.1,.25,'sine']]);
 const WHOOSH=()=>beep([[300,0,.25,'sawtooth'],[900,.05,.2,'triangle']]);
-function show(j,replay){const [n]=FAM[cur],ai=idxOf(j.amigo);
-  let seen=false;try{seen=localStorage.getItem('rasp-'+n)==='1'}catch(e){}
-  if(seen&&!replay){ticket(j,ai,true);return}
+function markRasp(n){try{localStorage.setItem('rasp-'+n,'1')}catch(e){}if(!DEMO&&pinOk)api({accion:'raspe',nombre:n,pin:pinOk}).catch(()=>{})}
+function show(j){const [n]=FAM[cur],ai=idxOf(j.amigo);
+  let seen=!!j.yaRaspo;try{if(localStorage.getItem('rasp-'+n)==='1'){if(!seen)markRasp(n);seen=true}}catch(e){}
+  if(seen){ticket(j,ai,true);return}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){ticket(j,ai,false);return}
   wheel(j,ai);
 }
@@ -642,12 +643,12 @@ function ticket(j,ai,seen){const [n]=FAM[cur],name=j.amigo,roast=ROAST[(n.length
   const carta=`<div class="carta" id="carta" ${seen?'':'hidden'}><h4>Lo que ${esc(name)} le pidió al Niño Dios</h4>
     ${des.length?`<ul>${des.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:'<p class="none">No pidió nada. Te tocará adivinar o preguntarle en secreto.</p>'}
     <dl><dt>Le gusta</dt><dd>${esc(j.gustos||'—')}</dd><dt>Tallas</dt><dd>${esc(j.tallas||'—')}</dd></dl></div>`;
-  box.innerHTML=`${xBtn}<div class="ticket"><div class="tk-h"><h3>Raspa y descubre</h3><span>Navidad Vargas 2026</span></div>
+  box.innerHTML=`${xBtn}<div class="ticket"><div class="tk-h"><h3>${seen?'Tu amigo secreto':'Raspa y descubre'}</h3><span>Navidad Vargas 2026</span></div>
     <div class="scr" id="scr"><div class="reveal">${ai>=0?pw(ai,'si'):''}<small>¡Te tocó!</small><b>${esc(name)}</b><p>${esc(roast)}</p></div>${seen?'':'<canvas id="foil" aria-label="Tarjeta para raspar"></canvas>'}</div>
     ${seen?'':'<div class="meter"><b id="mt"></b></div>'}</div>
     ${seen?'':'<p class="secret">Raspa con el dedo la parte dorada. Sin trampa: nadie más lo puede ver.</p>'}
     ${carta}<p class="secret">Es secreto hasta el 24. Si lo cuentas, Papá Noel te bloquea.</p>
-    <button class="btn" data-a="close" style="margin-top:14px">Listo, guardo el secreto</button>${seen?'<button class="replay" data-a="replay">Ver la sorpresa otra vez</button>':''}`;
+    <button class="btn" data-a="close" style="margin-top:14px">Listo, guardo el secreto</button>`;
   box._last=j;
   box.scrollTop=0;if(!seen)foil(n);
 }
@@ -662,7 +663,7 @@ function foil(n){const c=document.getElementById('foil');if(!c)return;const R=c.
   const mt=document.getElementById('mt');let last=null,moves=0,done=false;
   const pt=e=>{const r=c.getBoundingClientRect(),t=e.touches?e.touches[0]:e;return[t.clientX-r.left,t.clientY-r.top]};
   const check=()=>{const d=x.getImageData(0,0,c.width,c.height).data;let clr=0,t=0;for(let i=3;i<d.length;i+=64){t++;if(d[i]<100)clr++}const p=t?clr/t:0;if(mt)mt.style.width=Math.min(100,p/.5*100)+'%';
-    if(p>.5&&!done){done=true;c.classList.add('gone');confetti();TADA();try{localStorage.setItem('rasp-'+n,'1')}catch(e){}
+    if(p>.5&&!done){done=true;c.classList.add('gone');confetti();TADA();markRasp(n);
       setTimeout(()=>{const ct=document.getElementById('carta');if(ct){ct.hidden=false;ct.scrollIntoView({behavior:'smooth',block:'center'})}},900)}};
   const down=e=>{e.preventDefault();last=pt(e);x.beginPath();x.arc(last[0],last[1],x.lineWidth/2,0,7);x.fill();TICK()};
   const move=e=>{if(!last)return;e.preventDefault();const p=pt(e);x.beginPath();x.moveTo(last[0],last[1]);x.lineTo(p[0],p[1]);x.stroke();last=p;if(++moves%8===0)check()};
@@ -683,7 +684,7 @@ faces.addEventListener('click',e=>{const b=e.target.closest('.face');if(b)openAs
 sheet.addEventListener('click',e=>{if(e.target===sheet){sheet.hidden=true;return}const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;
   if(k==='close'){sheet.hidden=true;THEN_REVEAL=false}else if(k==='si'||k==='no')openForm(k);else if(k==='edit-si')openForm('si',box._d);
   else if(k==='back'){const p=pinOk;openAsk(cur);if(p&&state(FAM[cur][0])){pinOk=p;box.innerHTML=`${xBtn}${pw(cur)}<h2>${esc(FAM[cur][0])}</h2><p class="q">¿Juegas amigo secreto este año?</p><button class="btn" data-a="edit-si">¡Sí, juego!</button><button class="btn ghost" data-a="no">Este año paso</button>`}}
-  else if(k==='login')doLogin(a);else if(k==='save')doSave(a);else if(k==='reveal')doReveal(a);else if(k==='to-gift')gift();else if(k==='replay')show(box._last,true)});
+  else if(k==='login')doLogin(a);else if(k==='save')doSave(a);else if(k==='reveal')doReveal(a);else if(k==='to-gift')gift()});
 box.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;const b=box.querySelector(f==='reveal'?'[data-a="reveal"]':f==='login'?'[data-a="login"]':'[data-a="save"]');if(b)b.click()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sheet.hidden=true});
 // Inclinación de la foto familiar
